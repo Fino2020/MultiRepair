@@ -7,8 +7,6 @@ Repair (AVR).
 
 ## Workflow
 
-![Workflow](workflow/Workflow.jpg)
-
 ## Install VulnLoc+ Dataset
 
 Please go to [CrashRepair](https://github.com/nus-apr/CrashRepair) project to download the docker images. And the
