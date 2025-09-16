@@ -1,0 +1,11 @@
+// Provide the complete fixing function for the vulnerable function
+
+// Vulnerable Function
+{vulnerable_function}
+
+Let's think step by step.
+Step 1: The vulnerable line that triggerred the vulnerability is {line} in line {number}. Note: The crash-free-constraint is {crash_free_constrain}.
+Step 2: Here I provide the functions related to the vulnerable function in the following list, please note that the functions here should not be modified but just as the supplementary information: {vulnerability_related_functions}.
+Step 3: Please generate the patch function of the provided vulnerable function according to the vulnerable function and information provided. Do not omit any unchanged statements in the output patch; it is essential to maintain the integrity of functions. Please use formatted output and make sure the function you provide is compilable, without the need for header files or other functions and any textual explanations. Please output in JSON format, like {{ \"function\": \"...\" }}. Do not include code blocks or other formats.
+
+// Patch Function
