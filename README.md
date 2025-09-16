@@ -49,7 +49,7 @@ ___Step 2___: If you have installed this docker image, use the following code to
 
 ```
 docker run \
-    --name LoopRepair \
+    --name KunKunRepair \
     -v path/to/looprepair/results:/results \
     -v path/to/looprepair/logs:/logs \
     -v path/to/looprepair/src:/looprepair \
