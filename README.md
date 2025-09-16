@@ -1,11 +1,6 @@
 ## KunKunRepair
 
-This repository shows the source code of paper
-`Well Begun is Half Done: Location-Aware and Trace-Guided Iterative Automated Vulnerability Repair`.
-LoopRepair improves iterative repair strategies by Location-Aware and Trace-Guided Iterative Automated Vulnerability
-Repair (AVR).
-
-## Workflow
+This repository shows the source code of paper `Need to be placed`.
 
 ## Install VulnLoc+ Dataset
 
@@ -59,6 +54,18 @@ docker run \
     -v path/to/looprepair/logs:/logs \
     -v path/to/looprepair/src:/looprepair \
     -t crepair:aio
+```
+
+for example:
+
+```
+docker run \
+   --name KunKunRepair \
+   -v /mnt/d/Desktop/KunKunRepair/results:/results \
+   -v /mnt/d/Desktop/KunKunRepair/logs:/logs \
+   -v /mnt/d/Desktop/KunKunRepair/src:/orchestrator \
+   -e TZ=Asia/Shanghai \
+   -t crepair:aio
 ```
 
 ___Step 3___: Use the following code to get into the container.
