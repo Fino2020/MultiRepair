@@ -32,7 +32,7 @@ git checkout v1.12.0
 
 Futhermore, the `crepair:aio` image is 24.6GB in size, so please check that the installed image is correct.
 
-## Run LoopRepair
+## Run KunKunRepair
 
 > ___Base Environment___:   
 > &ensp;&ensp;This project is built in docker enviroment under WSL2 (Specifically Ubuntu 22.04) with Python 3.9.11 (
