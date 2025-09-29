@@ -68,7 +68,7 @@ for project in dict_project_vul_id.keys():
 			os.makedirs(f"/results/{project}/{vul_id}/analysis")
 		if os.path.exists(f"/data/vulnloc/{project}/{vul_id}/bug.json"):
 			subprocess.call(
-				f"bash exec.sh {project} {vul_id} {'Overall'} {'Remove_Context'}",
+				f"bash exec.sh {project} {vul_id} {'Remove_Granularity'} {'Remove_Context'}",
 				shell=True,
 			)
 		try:

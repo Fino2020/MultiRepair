@@ -96,6 +96,19 @@ def Normal_API(question):
 
 
 if __name__ == '__main__':
-	text = '''今天星期几？'''
-	result = Normal_API(text)
+	text = '''void bubbleSort(int arr[], int n) {
+    int i, j, temp;
+    for (i = 0; i < n - 1; i++) {
+        for (j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                // 交换元素
+                temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+'''
+	result = Structured_Result_API(text)
 	print(result)
