@@ -13,8 +13,8 @@ import subprocess
 from extract_tokens import extract_tokens
 from extract_phrases import extract_all_phrases
 
-openai.api_key = "sk-oCkkCqAtYNCnRHxnZpM1sPGq8tu1eSDuLC02uAtaNNLBTqSD"
-openai.base_url = 'https://chatapi.onechats.top/v1/'
+openai.api_key = "sk-fQtyzOOH5OIJdyqtp0S89lLsRj4nL7dsL1KKAEeM9iobD6iT"
+openai.base_url = 'https://api.onechats.ai/v1/'
 client = OpenAI(api_key=openai.api_key, base_url=openai.base_url)
 
 
@@ -37,7 +37,7 @@ def get_response(question):
 	response = client.chat.completions.create(
 		# model="gpt-4o-2024-05-13",
 		# model="gemini-1.5-flash-002",
-		model="gpt-4o-mini",
+		model="gemini-2.0-flash",
 		messages=[
 			{ "role": "system", "content": "You are now playing the role of a vulnerability repair expert." },
 			{ "role": "user", "content": question },
@@ -49,10 +49,9 @@ def get_response(question):
 				"schema": {
 					"type":                 "object",
 					"properties":           {
-						"function":    { "type": "string" },
-						"explanation": { "type": "string" },
+						"function": { "type": "string" },
 					},
-					"required":             ["function", "explanation"],
+					"required":             ["function"],
 					"additionalProperties": False
 				},
 				"strict": True

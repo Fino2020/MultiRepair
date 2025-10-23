@@ -2,10 +2,10 @@ from openai import OpenAI
 import openai
 
 # 定义常量
-API_KEY = "sk-oCkkCqAtYNCnRHxnZpM1sPGq8tu1eSDuLC02uAtaNNLBTqSD"
+API_KEY = "sk-fQtyzOOH5OIJdyqtp0S89lLsRj4nL7dsL1KKAEeM9iobD6iT"
 # BASE_URL = 'https://chatapi.onechats.top/v1/'
 BASE_URL = 'https://api.onechats.ai/v1/'
-MODEL_NAME = "gpt-4o-mini"
+MODEL_NAME = "gemini-2.0-flash"
 SYSTEM_ROLE = "You are now playing the role of a vulnerability repair expert."
 
 openai.api_key = API_KEY
@@ -45,10 +45,9 @@ def Structured_Result_API(question):
 					"schema": {
 						"type":                 "object",
 						"properties":           {
-							"function":    { "type": "string" },
-							"explanation": { "type": "string" },
+							"function": { "type": "string" },
 						},
-						"required":             ["function", "explanation"],
+						"required":             ["function"],
 						"additionalProperties": False
 					},
 					"strict": True
@@ -96,19 +95,27 @@ def Normal_API(question):
 
 
 if __name__ == '__main__':
+	prompt = '''// Provide the complete fixing function for the vulnerable function
+
+	// Vulnerable Function
+	{function}
+	
+	Please generate the patch function of the provided vulnerable function according to the vulnerable function and information provided. Do not omit any unchanged statements in the output patch; it is essential to maintain the integrity of functions. Please use formatted output and make sure the function you provide is compilable, without the need for header files or other functions and any textual explanations. Please output in JSON format, like {{ \"function\": \"...\" }}. Do not include code blocks or other formats.
+	
+	// Patch Function'''
 	text = '''void bubbleSort(int arr[], int n) {
-    int i, j, temp;
-    for (i = 0; i < n - 1; i++) {
-        for (j = 0; j < n - i - 1; j++) {
-            if (arr[j] > arr[j + 1]) {
-                // 交换元素
-                temp = arr[j];
-                arr[j] = arr[j + 1];
-                arr[j + 1] = temp;
-            }
-        }
-    }
-}
-'''
-	result = Structured_Result_API(text)
+	    int i, j, temp;
+	    for (i = 0; i < n - 1; i++) {
+	        for (j = 0; j < n - i - 1 - 1; j++) {
+	            if (arr[j] > arr[j + 1]) {
+	                temp = arr[j];
+	                arr[j] = arr[j + 1];
+	                arr[j + 1] = temp;
+	            }
+	        }
+	    }
+	}
+	'''
+	prompt = prompt.format(function=text)
+	result = Structured_Result_API(prompt)
 	print(result)
