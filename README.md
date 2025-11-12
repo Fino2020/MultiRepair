@@ -1,6 +1,4 @@
-## KunKunRepair
-
-This repository shows the source code of paper `Need to be placed`.
+## MultiRepair
 
 ## Install VulnLoc+ Dataset
 
@@ -32,7 +30,7 @@ git checkout v1.12.0
 
 Futhermore, the `crepair:aio` image is 24.6GB in size, so please check that the installed image is correct.
 
-## Run KunKunRepair
+## Run MultiRepair
 
 > ___Base Environment___:   
 > &ensp;&ensp;This project is built in docker enviroment under WSL2 (Specifically Ubuntu 22.04) with Python 3.9.11 (
@@ -49,7 +47,7 @@ ___Step 2___: Once you have installed this docker image, use the following code 
 
 ```
 docker run \
-    --name KunKunRepair \
+    --name MultiRepair \
     -v path/to/looprepair/results:/results \
     -v path/to/looprepair/logs:/logs \
     -v path/to/looprepair/src:/looprepair \
@@ -60,10 +58,10 @@ for example:
 
 ```
 docker run \
-   --name KunKunRepair \
-   -v /mnt/d/Desktop/KunKunRepair/results:/results \
-   -v /mnt/d/Desktop/KunKunRepair/logs:/logs \
-   -v /mnt/d/Desktop/KunKunRepair/src:/orchestrator \
+   --name MultiRepair \
+   -v /mnt/d/Desktop/MultiRepair/results:/results \
+   -v /mnt/d/Desktop/MultiRepair/logs:/logs \
+   -v /mnt/d/Desktop/MultiRepair/src:/orchestrator \
    -e TZ=Asia/Shanghai \
    -t crepair:aio
 ```
