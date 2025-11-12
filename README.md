@@ -1,6 +1,6 @@
 ## MultiRepair
 
-## Install VulnLoc+ Dataset
+## Install VulnLoc Dataset
 
 Please go to [CrashRepair](https://github.com/nus-apr/CrashRepair) project to download the docker images. And the
 original VulnLoc dataset is provided by [VulnLoc](https://github.com/VulnLoc/VulnLoc).
@@ -19,7 +19,7 @@ z3==z3-4.13.4
 pegtl==main
 ```
 
-Please `git checkout` to the special version of these three project when install VulnLoc+ dataset. Otherwise, this
+Please `git checkout` to the special version of these three project when install VulnLoc dataset. Otherwise, this
 dataset project will error. For example:
 
 ```
