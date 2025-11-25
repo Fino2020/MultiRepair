@@ -35,8 +35,8 @@ from stopwatch import Stopwatch
 from test import Test, TestOutcome
 
 # TODO allow these to be customized via environment variables
-CRASHREPAIRFIX_PATH = "/opt/crashrepair/bin/crashrepairfix"
-CRASHREPAIRLINT_PATH = "/opt/crashrepair/bin/crashrepairlint"
+CRASHREPAIRFIX_PATH = "/opt/MultiRepair/bin/crashrepairfix"
+CRASHREPAIRLINT_PATH = "/opt/MultiRepair/bin/crashrepairlint"
 CREPAIR_LIB_PATH = "/CrashRepair/lib"
 CREPAIR_RUNTIME_HEADER_PATH = "/CrashRepair/lib/crepair_runtime.h"
 KLEE_LIB_PATH = "/klee/build/lib"
@@ -137,80 +137,80 @@ class Scenario:
 	time_limit_minutes_iterative: int = attrs.field(default=60 * 3)
 	Component1: t.Optional[str] = attrs.field(default="Overall")
 	Component2: t.Optional[str] = attrs.field(default="Overall")
-	
+
 	@property
 	def compile_commands_path(
 			self
 	) -> str:
 		return os.path.join(self.source_directory, "compile_commands.json")
-	
+
 	@property
 	def analysis_directory(
 			self
 	) -> str:
 		return os.path.join(self.directory, "analysis")
-	
+
 	@property
 	def fuzzer_directory(
 			self
 	) -> str:
 		return os.path.join(self.directory, "fuzzer")
-	
+
 	@property
 	def patches_directory(
 			self
 	) -> str:
 		return os.path.join(self.directory, "patches")
-	
+
 	# TODO rename config.ini to fuzzer.ini to make its purpose clear
 	@property
 	def fuzzer_config_path(
 			self
 	) -> str:
 		return os.path.join(self.directory, "config.ini")
-	
+
 	@property
 	def localization_path(
 			self
 	) -> str:
 		return os.path.join(self.analysis_directory, "localization.json")
-	
+
 	@property
 	def analysis_path(
 			self
 	) -> str:
 		return os.path.join(self.analysis_directory, "analysis.json")
-	
+
 	@property
 	def linter_report_path(
 			self
 	) -> str:
 		return os.path.join(self.directory, "linter-summary.json")
-	
+
 	@property
 	def patch_candidates_path(
 			self
 	) -> str:
 		return os.path.join(self.directory, "candidates.json")
-	
+
 	@property
 	def patch_iterative_path(
 			self
 	) -> str:
 		return os.path.join(self.directory, "iterative.json")
-	
+
 	def analysis_results_exist(
 			self
 	) -> bool:
 		"""Determines whether the results of the analysis exist."""
 		return os.path.exists(self.analysis_directory)
-	
+
 	def candidate_repairs_exist(
 			self
 	) -> bool:
 		"""Determines whether a set of candidate repairs exists."""
 		return os.path.exists(self.patch_candidates_path)
-	
+
 	@classmethod
 	def build(
 			cls,
@@ -239,22 +239,22 @@ class Scenario:
 	) -> Scenario:
 		directory = os.path.dirname(filename)
 		directory = os.path.abspath(directory)
-		
+
 		if not os.path.isabs(build_directory):
 			build_directory = os.path.join(directory, build_directory)
-		
+
 		if not os.path.isabs(source_directory):
 			source_directory = os.path.join(directory, source_directory)
-		
+
 		if not os.path.isabs(binary_path):
 			binary_path = os.path.join(directory, binary_path)
-		
+
 		shell = Shell(cwd=directory)
-		
+
 		full_crash_command = f"{binary_path} {crashing_command}"
 		if crashing_input:
 			full_crash_command = full_crash_command.replace("$POC", crashing_input)
-		
+
 		crash_test = Test(
 			name="crash",
 			command=full_crash_command,
@@ -265,7 +265,7 @@ class Scenario:
 			asan_options=asan_options,
 			ubsan_options=ubsan_options,
 		)
-		
+
 		scenario = Scenario(
 			subject=subject,
 			name=name,
@@ -289,13 +289,13 @@ class Scenario:
 			asan_options=asan_options,
 			use_ghost_functions=use_ghost_functions,
 		)
-		
+
 		if fuzzer_config:
 			scenario.fuzzer = fuzzer_config.build(scenario)
-		
+
 		logger.info(f"loaded bug scenario: {scenario}")
 		return scenario
-	
+
 	@classmethod
 	def for_file(
 			cls,
@@ -306,12 +306,12 @@ class Scenario:
 	) -> Scenario:
 		if not os.path.exists(filename):
 			raise ValueError(f"bug file not found: {filename}")
-		
+
 		with open(filename, "r") as fh:
 			bug_dict = json.load(fh)
-		
+
 		fuzzer_config: t.Optional[FuzzerConfig] = None
-		
+
 		try:
 			project_dict = bug_dict["project"]
 			subject = project_dict["name"]
@@ -328,7 +328,7 @@ class Scenario:
 			sanitizer_flags = build_dict.get("sanitizerflags", "")
 			rebuild_for_validation = build_dict.get("rebuild-for-validation", False)
 			use_ghost_functions = build_dict.get("use-ghost-functions", False)
-			
+
 			crash_dict = bug_dict["crash"]
 			crashing_command = crash_dict["command"]
 			halt_on_error = crash_dict.get("halt-on-error", True)
@@ -340,10 +340,10 @@ class Scenario:
 			expected_exit_code_for_crashing_input = crash_dict.get("expected-exit-code", 0)
 		except KeyError as exc:
 			raise ValueError(f"missing field in bug.json: {exc}")
-		
+
 		if "fuzzer" in bug_dict and not skip_fuzzing:
 			fuzzer_config = FuzzerConfig.from_dict(bug_dict["fuzzer"])
-		
+
 		return Scenario.build(
 			filename=filename,
 			subject=subject,
@@ -368,7 +368,7 @@ class Scenario:
 			asan_options=asan_options,
 			use_ghost_functions=use_ghost_functions,
 		)
-	
+
 	@classmethod
 	def for_directory(
 			cls,
@@ -376,10 +376,10 @@ class Scenario:
 	) -> Scenario:
 		if not os.path.isdir(directory):
 			raise ValueError("bug directory does not exist [{directory}]")
-		
+
 		filename = os.path.join(directory, "bug.json")
 		return cls.for_file(filename)
-	
+
 	@classmethod
 	def for_directory_or_file(
 			cls,
@@ -389,7 +389,7 @@ class Scenario:
 			return cls.for_directory(directory_or_filename)
 		else:
 			return cls.for_file(directory_or_filename)
-	
+
 	def rebuild(
 			self,
 			*,
@@ -402,9 +402,9 @@ class Scenario:
 		"""Performs a clean rebuild of the program under test."""
 		if not env:
 			env = { }
-		
+
 		logger.debug(f"original environment: {os.environ}")
-		
+
 		generic_cflags = "-g -O0 -Wno-error"
 		klee_cflags = f"-L{KLEE_LIB_PATH} -lkleeRuntest"
 		crepair_cflags = (
@@ -413,15 +413,15 @@ class Scenario:
 			"-lcrepair_runtime -lcrepair_proxy"
 		)
 		cflags = f"{generic_cflags} {klee_cflags} {crepair_cflags}"
-		
+
 		if self.use_ghost_functions:
 			ghost_flags = "-lcrepair_ghost"
 			logger.debug(f"injecting ghost function into CFLAGS during build: {ghost_flags}")
 			cflags = f"{cflags} {ghost_flags}"
-		
+
 		if use_sanitizers:
 			cflags = f"{cflags} {self.sanitizer_flags}"
-		
+
 		# if CC/CXX aren't specified, use LLVM/Clang 11
 		default_env = {
 			"INJECT_CFLAGS":   cflags,
@@ -431,20 +431,20 @@ class Scenario:
 		if "LD_LIBRARY_PATH_ORIG" in os.environ:
 			default_env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH_ORIG"]
 		env = { **default_env, **env }
-		
+
 		logger.debug(f"using environment: {env}")
-		
+
 		if clean:
 			self.shell(self.clean_command, cwd=self.build_directory, check_returncode=False)
-		
+
 		if prebuild:
 			self.shell(self.prebuild_command, env=env, cwd=self.build_directory)
-		
+
 		build_command = self.build_command
 		if record_compile_commands:
 			build_command = f"bear {build_command}"
 		self.shell(build_command, env=env, cwd=self.build_directory)
-	
+
 	def analyze(
 			self
 	) -> None:
@@ -452,13 +452,13 @@ class Scenario:
 		if self.analysis_results_exist():
 			logger.info(f"skipping analysis: results already exist [{self.analysis_directory}]")
 			return
-		
+
 		analyzer = Analyzer.for_scenario(
 			self,
 			timeout_minutes=self.time_limit_minutes_analysis,
 		)
 		analyzer.run(write_to=self.analysis_directory)
-	
+
 	def fuzz(
 			self
 	) -> None:
@@ -466,9 +466,9 @@ class Scenario:
 		if not self.fuzzer:
 			logger.info("skipping fuzzing: fuzzer disabled")
 			return
-		
+
 		self.fuzzer_tests = list(self.fuzzer.fuzz())
-	
+
 	def _determine_implicated_files(
 			self
 	) -> t.Set[str]:
@@ -482,24 +482,24 @@ class Scenario:
 				filename = entry["location"].split(":")[0]
 				implicated_files.add(filename)
 		return implicated_files
-	
+
 	def generate(self) -> None:
 		"""Generates candidate patches using the analysis results."""
 		assert self.analysis_results_exist()
-		
+
 		# generate a compile_commands.json file
 		# self.rebuild()
 		# assumes that bear has produced a compilation database previously
 		assert os.path.exists(self.compile_commands_path)
-		
+
 		# 提取相关函数列表
 		related_function_list = self._extract_related_functions()
 		self._generate_use_crash_locations(related_function_list, self.Component1, self.Component2)
 		# 生成候选补丁
 		# self._generate_candidate_patches(related_function_list, self.Component1, self.Component2)
-		
+
 		assert os.path.exists(self.patch_candidates_path)
-	
+
 	# def _extract_related_functions(self) -> list:
 	# 	"""从污点分析结果中提取相关函数列表"""
 	# 	related_function_list = []
@@ -524,15 +524,15 @@ class Scenario:
 		"""从污点分析结果中提取相关函数列表"""
 		if not os.path.exists(self.analysis_directory):
 			return []
-		
+
 		summary_path = os.path.join(self.analysis_directory, "taint-analysis-summary.json")
 		if not os.path.exists(summary_path):
 			return []
-		
+
 		taint_analysis_summary = self._load_json_file(summary_path)
 		fix_line_list = taint_analysis_summary.get('fix-line-list', [])
 		return self._process_fix_line_list_for_related_functions(fix_line_list)
-	
+
 	def _load_json_file(self, path: str) -> dict:
 		"""安全加载 JSON 文件"""
 		try:
@@ -541,7 +541,7 @@ class Scenario:
 		except (IOError, json.JSONDecodeError) as e:
 			logger.warning(f"Failed to load JSON file {path}: {e}")
 			return { }
-	
+
 	def _process_fix_line_list_for_related_functions(self, fix_line_list: list) -> list:
 		"""处理修复行列表并提取相关函数"""
 		related_function_list = []
@@ -550,7 +550,7 @@ class Scenario:
 			if function_name:
 				related_function_list.append(function_name)
 		return related_function_list
-	
+
 	def _generate_candidate_patches(self, related_function_list: list, Component1: str, Component2: str) -> None:
 		"""基于定位结果和相关函数列表生成候选补丁"""
 		# extract a list of implicated source files
@@ -565,7 +565,7 @@ class Scenario:
 			Component1,
 			Component2
 		)
-	
+
 	# def validate(
 	# 		self
 	# ) -> (ValidationReport, bool, AnalyzeForGuideReport):
@@ -664,40 +664,40 @@ class Scenario:
 			"beginning candidate patch evaluation with time limit: "
 			f"{self.time_limit_minutes_validation} minutes",
 		)
-		
+
 		# 初始化验证参数
 		time_limit_seconds = self._get_validation_time_limit()
 		timer = Stopwatch()
 		timer.start()
-		
+
 		# 加载候选补丁
 		candidates = self._load_candidate_patches()
-		
+
 		# 初始化结果变量
 		evaluations: t.List[PatchEvaluation] = []
 		isrepair = False
 		num_repairs_found = 0
-		
+
 		# 检查是否需要重建项目
 		self._rebuild_if_needed()
-		
+
 		# 验证每个候选补丁
 		for candidate in candidates:
 			if self._should_stop_validation(timer, time_limit_seconds, num_repairs_found):
 				break
-			
+
 			outcome = self.evaluate(candidate)
 			evaluations.append(outcome)
-			
+
 			if outcome:
 				num_repairs_found += 1
 				self._save_successful_patch(candidate)
 				isrepair = True
-				
+
 				if self.should_terminate_early:
 					logger.info("stopping search: patch was found")
 					break
-		
+
 		# 如果没有找到修复补丁，进行额外分析
 		analyze_timer = Stopwatch()
 		analyzes: t.List[AnalyzeCandidate] = []
@@ -705,7 +705,7 @@ class Scenario:
 			analyze_timer.start()
 			evaluations = self._limit_evaluations(evaluations)
 			analyzes = self._analyze_failed_candidates(evaluations)
-		
+
 		return ValidationReport(
 			duration_seconds=timer.duration,
 			evaluations=evaluations,
@@ -713,24 +713,24 @@ class Scenario:
 			duration_seconds=analyze_timer.duration,
 			analyze=analyzes,
 		)
-	
+
 	def _get_validation_time_limit(self) -> t.Optional[int]:
 		"""获取验证时间限制（秒）"""
 		if self.time_limit_minutes_validation:
 			return self.time_limit_minutes_validation * 60
 		return None
-	
+
 	def _load_candidate_patches(self) -> Collection[PatchCandidate]:
 		"""加载候选补丁"""
 		return PatchCandidate.load_all(self.patch_candidates_path)
-	
+
 	def _rebuild_if_needed(self) -> None:
 		"""如果需要，重建项目"""
 		should_rebuild = self.sanitizer_flags or self.rebuild_for_validation
 		should_rebuild = should_rebuild or not os.path.exists(self.compile_commands_path)
 		if should_rebuild:
 			self.rebuild(record_compile_commands=False)
-	
+
 	def _should_stop_validation(
 			self,
 			timer: Stopwatch,
@@ -741,26 +741,26 @@ class Scenario:
 		if time_limit_seconds and timer.duration >= time_limit_seconds:
 			logger.info("reached candidate patch evaluation time limit")
 			return True
-		
+
 		if self.acceptable_patch_limit and num_repairs_found >= self.acceptable_patch_limit:
 			logger.info(f"reached acceptable patch limit ({self.acceptable_patch_limit})")
 			return True
-		
+
 		return False
-	
+
 	def _save_successful_patch(self, candidate: PatchCandidate) -> None:
 		"""保存成功的补丁"""
 		logger.info(f"saving successful patch #{candidate.id_}...")
 		patch_filename = f"{candidate.id_}.diff"
 		patch_filename = os.path.join(self.patches_directory, patch_filename)
 		candidate.write(patch_filename)
-	
+
 	def _limit_evaluations(self, evaluations: t.List[PatchEvaluation]) -> t.List[PatchEvaluation]:
 		"""限制评估结果数量"""
 		if len(evaluations) > 20:
 			evaluations = evaluations[:20]
 		return evaluations
-	
+
 	def _analyze_failed_candidates(self, evaluations: t.List[PatchEvaluation]) -> t.List[AnalyzeCandidate]:
 		"""分析失败的候选补丁"""
 		analyzes: t.List[AnalyzeCandidate] = []
@@ -768,14 +768,14 @@ class Scenario:
 			analyze_result = self._process_single_evaluation(evaluation)
 			analyzes.append(analyze_result)
 		return analyzes
-	
+
 	def _process_single_evaluation(self, evaluation: PatchEvaluation) -> AnalyzeCandidate:
 		"""处理单个评估结果"""
 		if evaluation.compiles:
 			return self._analyze_compiled_candidate(evaluation)
 		else:
 			return self._create_failed_compile_analysis(evaluation)
-	
+
 	def _analyze_compiled_candidate(self, evaluation: PatchEvaluation) -> AnalyzeCandidate:
 		"""分析已成功编译的候选补丁"""
 		return self.analyze_for_guide(
@@ -785,7 +785,7 @@ class Scenario:
 				diff=evaluation.candidate_diff,
 			)
 		)
-	
+
 	def _create_failed_compile_analysis(self, evaluation: PatchEvaluation) -> AnalyzeCandidate:
 		"""为编译失败的候选补丁创建分析结果"""
 		return AnalyzeCandidate.failed_to_compile(
@@ -799,29 +799,29 @@ class Scenario:
 			localization_result=[],
 			related_function_list=[]
 		)
-	
+
 	def analyze_for_guide(
 			self,
 			candidate: PatchCandidate
 	) -> AnalyzeCandidate:
 		"""If there is no patch that can repair that vulnerability, then we need to reanalyze the localization file"""
 		logger.info(f"reanalyzing candidate patch: #{candidate.id_}:\n{candidate.diff}")
-		
+
 		timer_compiler = Stopwatch()
 		timer_compiler.start()
-		
+
 		try:
 			# 尝试应用补丁并重建
 			if not self._apply_patch_and_rebuild(candidate):
 				timer_compiler.stop()
 				return self._create_failed_compile_result(candidate, timer_compiler.duration)
-			
+
 			timer_compiler.stop()
-			
+
 			# 执行分析
 			timer_analyze = Stopwatch()
 			timer_analyze.start()
-			
+
 			# 清理旧的分析结果并执行新分析
 			self._cleanup_analysis_results()
 			if not self._perform_analysis():
@@ -830,23 +830,23 @@ class Scenario:
 					timer_compiler.duration,
 					timer_analyze.duration
 				)
-			
+
 			timer_analyze.stop()
-			
+
 			# 收集分析结果
 			analysis_data = self._collect_analysis_results()
-			
+
 			return self._create_successful_analysis_result(
 				candidate,
 				timer_compiler.duration,
 				timer_analyze.duration,
 				analysis_data
 			)
-		
+
 		finally:
 			candidate.revert()
 			self._cleanup_analysis_results()
-	
+
 	def _apply_patch_and_rebuild(self, candidate: PatchCandidate) -> bool:
 		"""应用补丁并尝试重建项目"""
 		try:
@@ -856,7 +856,7 @@ class Scenario:
 		except subprocess.CalledProcessError:
 			logger.info(f"candidate patch #{candidate.id_} failed to compile")
 			return False
-	
+
 	def _create_failed_compile_result(self, candidate: PatchCandidate, compile_time: float) -> AnalyzeCandidate:
 		"""创建编译失败的分析结果"""
 		return AnalyzeCandidate.failed_to_compile(
@@ -870,12 +870,12 @@ class Scenario:
 			localization_result=[],
 			related_function_list=[],
 		)
-	
+
 	def _cleanup_analysis_results(self) -> None:
 		"""清理旧的分析结果"""
 		if self.analysis_results_exist():
 			shutil.rmtree(self.analysis_directory)
-	
+
 	def _perform_analysis(self) -> bool:
 		"""执行分析过程"""
 		try:
@@ -884,7 +884,7 @@ class Scenario:
 		except (AnalyzerTimedOut, AnalyzerCrashed) as e:
 			logger.info(f"analysis failed: {e}")
 			return False
-	
+
 	def _create_failed_analysis_result(
 			self,
 			candidate: PatchCandidate,
@@ -903,21 +903,21 @@ class Scenario:
 			localization_result=[],
 			related_function_list=[],
 		)
-	
+
 	def _collect_analysis_results(self) -> dict:
 		"""收集分析结果数据"""
 		localization_json = self._load_localization_data()
 		related_function_list = self._extract_related_functions_from_analysis()
 		average_impact_lines = self._calculate_average_impact_lines(localization_json)
 		vulnerability_type = self._extract_vulnerability_type()
-		
+
 		return {
 			'localization_json':     localization_json,
 			'related_function_list': related_function_list,
 			'average_impact_lines':  average_impact_lines,
 			'vulnerability_type':    vulnerability_type
 		}
-	
+
 	def _load_localization_data(self) -> t.List:
 		"""加载定位数据"""
 		localization_json = []
@@ -925,7 +925,7 @@ class Scenario:
 			with open(self.localization_path, 'r', encoding='utf-8') as f:
 				localization_json = json.loads(f.read())
 		return localization_json
-	
+
 	def _extract_related_functions_from_analysis(self) -> list:
 		"""从分析结果中提取相关函数"""
 		related_function_list = []
@@ -935,16 +935,16 @@ class Scenario:
 				fix_line_list = taint_summary['fix-line-list']
 				related_function_list = self._process_fix_line_list(fix_line_list)
 		return related_function_list
-	
+
 	def _load_taint_analysis_summary(self) -> dict:
 		"""加载污点分析摘要文件"""
 		summary_path = os.path.join(self.analysis_directory, "taint-analysis-summary.json")
 		if not os.path.exists(summary_path):
 			return { }
-		
+
 		with open(summary_path, 'r', encoding='utf-8') as f:
 			return json.loads(f.read())
-	
+
 	def _process_fix_line_list(self, fix_line_list: list) -> list:
 		"""处理修复行列表，提取相关函数"""
 		related_function_list = []
@@ -953,7 +953,7 @@ class Scenario:
 			if function:
 				related_function_list.append(function)
 		return related_function_list
-	
+
 	def _extract_function_from_location(self, location: str) -> str:
 		"""从位置信息中提取函数"""
 		try:
@@ -965,24 +965,24 @@ class Scenario:
 		except (ValueError, IndexError) as e:
 			logger.debug(f"Failed to extract function from location {location}: {e}")
 		return ""
-	
+
 	def _calculate_average_impact_lines(self, localization_json: t.List) -> float:
 		"""计算平均影响行数"""
 		if not os.path.exists(self.localization_path):
 			return 0.0
-		
+
 		total_impact_line = []
 		for i in localization_json:
 			impact_line = set()
 			for j in i['variables']:
 				impact_line.add(j['line'])
 			total_impact_line.append(len(list(impact_line)))
-		
+
 		if len(total_impact_line) == 0:
 			return 0.0
-		
+
 		return sum(total_impact_line) / len(total_impact_line)
-	
+
 	def _extract_vulnerability_type(self) -> str:
 		"""提取漏洞类型"""
 		vulnerability_type = ''
@@ -991,7 +991,7 @@ class Scenario:
 				analysis_json = json.loads(f.read())
 				vulnerability_type = analysis_json['analysis_output'][0]['bug_type']
 		return vulnerability_type
-	
+
 	def _create_successful_analysis_result(
 			self,
 			candidate: PatchCandidate,
@@ -1011,7 +1011,7 @@ class Scenario:
 			localization_result=analysis_data['localization_json'],
 			related_function_list=analysis_data['related_function_list'],
 		)
-	
+
 	def evaluate(
 			self,
 			candidate: PatchCandidate
@@ -1028,7 +1028,7 @@ class Scenario:
 				logger.info(f"candidate patch #{candidate.id_} failed to compile")
 				return PatchEvaluation.failed_to_compile(candidate, timer_compile.duration)
 			timer_compile.stop()
-			
+
 			# run both the proof of exploit and the fuzzer-generated tests
 			timer_tests = Stopwatch()
 			timer_tests.start()
@@ -1054,7 +1054,7 @@ class Scenario:
 						tests_passed=tests_passed,
 						tests_failed=tests_failed,
 					)
-			
+
 			timer_tests.stop()
 			logger.info(f"repair found! candidate #{candidate.id_} passes all tests")
 		except:
@@ -1062,7 +1062,7 @@ class Scenario:
 			return PatchEvaluation.failed_to_compile(candidate, timer_compile.duration)
 		finally:
 			candidate.revert()
-		
+
 		return PatchEvaluation.repair_found(
 			candidate=candidate,
 			compile_time_seconds=timer_compile.duration,
@@ -1070,7 +1070,7 @@ class Scenario:
 			test_outcomes=test_outcomes,
 			tests_passed=tests_passed,
 		)
-	
+
 	def repair(
 			self
 	) -> None:
@@ -1106,7 +1106,7 @@ class Scenario:
 					fuzzer_tests=self.fuzzer_tests,
 					duration_seconds=timer_fuzz.duration,
 				)
-			
+
 			with Stopwatch() as timer_analyze:
 				self.analyze()
 				# self.lint(fix=True)
@@ -1116,14 +1116,14 @@ class Scenario:
 					localization_filename=self.localization_path,
 					linter_filename='',
 				)
-			
+
 			with Stopwatch() as timer_generate:
 				self.generate()
 				report.generation = GenerationReport.build(
 					duration_seconds=timer_generate.duration,
 					candidates_filename=self.patch_candidates_path,
 				)
-			
+
 			report.validation, repair, report.analysis_for_guide = self.validate()
 			if not repair:
 				timer_iterative = Stopwatch()
@@ -1138,14 +1138,14 @@ class Scenario:
 					duration_seconds=timer_iterative.duration,
 					patch_iterative_path=self.patch_iterative_path
 				)
-		
+
 		except CrashRepairException as error:
 			report.error = error
 			print(f"FATAL ERROR: {error}")
 		finally:
 			report.duration_seconds = timer_overall.duration
 			report.save(report_filename)
-	
+
 	# def iterative_repair(
 	# 		self,
 	# 		timer_iterative: Stopwatch,
@@ -1275,31 +1275,31 @@ class Scenario:
 	) -> None:
 		"""If no patch repair the vulnerability, iteratively repairs the vulnerability scenario."""
 		logger.info(f"iteratively repairing the vulnerability scenario")
-		
+
 		# 检查终止条件
 		if self._should_terminate_iterative_repair(timer_iterative, iteration):
 			self._save_iterative_results(iterative_json)
 			return
-		
+
 		# 预处理候选补丁
 		processed_candidates = self._preprocess_candidates(analysis_for_guide)
-		
+
 		# 生成新候选补丁
 		new_candidates_data = self._generate_new_candidates(processed_candidates)
-		
+
 		# 合并候选补丁
 		total_candidates = self._merge_candidates(analysis_for_guide, new_candidates_data)
-		
+
 		# 更新迭代结果
 		updated_iterative_json = self._update_iterative_json(
 			iterative_json,
 			iteration,
 			new_candidates_data['validation_reports']
 		)
-		
+
 		# 递归调用
 		self._continue_iterative_repair(timer_iterative, total_candidates, iteration, updated_iterative_json)
-	
+
 	def _should_terminate_iterative_repair(
 			self,
 			timer_iterative: Stopwatch,
@@ -1310,58 +1310,58 @@ class Scenario:
 			logger.info(f"iteration {iteration} repair failed")
 			timer_iterative.stop()
 			return True
-		
+
 		if timer_iterative.duration >= self.time_limit_minutes_iterative * 60:
 			logger.info(f"iterative repair time limit reached: {self.time_limit_minutes_iterative} minutes")
 			timer_iterative.stop()
 			return True
-		
+
 		return False
-	
+
 	def _save_iterative_results(self, iterative_json: dict) -> None:
 		"""保存迭代修复结果"""
 		with open(self.patch_iterative_path, 'w', encoding='utf-8') as f:
 			f.write(json.dumps(iterative_json, ensure_ascii=False, indent=4))
-	
+
 	def _preprocess_candidates(self, analysis_for_guide: dict) -> list:
 		"""预处理候选补丁"""
 		candidates = analysis_for_guide['candidates']
-		
+
 		# 过滤掉impact_lines为0的情况或随机选择
 		if len([i for i in candidates if i['impact_lines'] != 0.0]) == 0:
 			candidates = candidates[:5]
 		else:
 			candidates = sorted(candidates, key=lambda x: x['impact_lines'], reverse=True)
-		
+
 		# 删除localization_result为空的元素
 		candidates = [i for i in candidates if i['localization_result']]
-		
+
 		# 如果超过2个元素，只取前两个
 		if len(candidates) > 2:
 			candidates = sorted(candidates, key=lambda x: x['impact_lines'], reverse=True)[:2]
-		
+
 		return candidates
-	
+
 	def _generate_new_candidates(self, processed_candidates: list) -> dict[str, list[Any] | bool] | None:
 		"""生成新的候选补丁"""
 		iteration_analysis_report = []
 		iteration_validation_report = []
-		
+
 		for candidate_data in processed_candidates:
 			patch: PatchCandidate = PatchCandidate.from_dict(candidate_data)
 			vulnerability_related_functions = candidate_data['related_function_list'][:3]
-			
+
 			try:
 				patch.apply()
 				localization_result = candidate_data['localization_result']
-				
+
 				if localization_result:
 					# 如果localization_result中元素数量超过3，则只取前三个元素
 					if len(localization_result) >= 2:
 						localization_result = localization_result[:2]
-					
+
 					logger.info(f"generating candidate patches for {patch.id_}...")
-					
+
 					vulnerability_type = self._get_vulnerability_type()
 					generate_use_llms_from_localization_list(
 						localization_result,
@@ -1369,11 +1369,11 @@ class Scenario:
 						self.patch_candidates_path,
 						vulnerability_related_functions
 					)
-					
+
 					report_validation, repair, report_analysis_for_guide = self.validate()
 					iteration_validation_report.append(report_validation.to_dict())
 					iteration_analysis_report.append(report_analysis_for_guide.to_dict())
-					
+
 					if repair:
 						logger.info(f"successful patch #{patch.id_} found")
 						return {
@@ -1388,13 +1388,13 @@ class Scenario:
 					logger.info(f"reverting candidate patch #{patch.id_} failed")
 					continue
 				logger.info(f"reverting candidate patch #{patch.id_}...")
-		
+
 		return {
 			'success':            False,
 			'validation_reports': iteration_validation_report,
 			'analysis_reports':   iteration_analysis_report
 		}
-	
+
 	def _get_vulnerability_type(self) -> str:
 		"""获取漏洞类型"""
 		vulnerability_type = ''
@@ -1403,7 +1403,7 @@ class Scenario:
 				analysis_json = json.loads(f_analyse.read())
 				vulnerability_type = analysis_json['analysis_output'][0]['bug_type']
 		return vulnerability_type
-	
+
 	def _merge_candidates(self, analysis_for_guide: dict, new_candidates_data: dict) -> dict:
 		"""合并候选补丁"""
 		total_candidates = {
@@ -1412,16 +1412,16 @@ class Scenario:
 			},
 			'candidates': []
 		}
-		
+
 		patch_id = 0
-		
+
 		# 添加原始候选补丁
 		total_candidates['summary']['num-candidates'] = len(analysis_for_guide['candidates'])
 		for candidate in analysis_for_guide['candidates']:
 			candidate['id'] = patch_id
 			total_candidates['candidates'].append(candidate)
 			patch_id += 1
-		
+
 		# 添加新生成的候选补丁
 		for i in new_candidates_data['analysis_reports']:
 			total_candidates['summary']['num-candidates'] += i['summary']['num-candidates']
@@ -1429,9 +1429,9 @@ class Scenario:
 				j['id'] = patch_id
 				total_candidates['candidates'].append(j)
 				patch_id += 1
-		
+
 		return total_candidates
-	
+
 	def _update_iterative_json(
 			self,
 			iterative_json: dict,
@@ -1442,7 +1442,7 @@ class Scenario:
 		updated_json = iterative_json.copy()
 		updated_json["iteration_" + str(iteration)] = validation_reports
 		return updated_json
-	
+
 	def _continue_iterative_repair(
 			self,
 			timer_iterative: Stopwatch,
@@ -1452,7 +1452,7 @@ class Scenario:
 	) -> None:
 		"""继续迭代修复过程"""
 		self.iterative_repair(timer_iterative, total_candidates, iteration + 1, iterative_json)
-	
+
 	def lint(
 			self,
 			fix: bool
@@ -1470,11 +1470,11 @@ class Scenario:
 			:code:`True` if OK; :code:`False` if bad.
 		"""
 		self.analyze()
-		
+
 		# ensure that compile_commands.json exists
 		if not os.path.exists(self.compile_commands_path):
 			self.rebuild(record_compile_commands=True)
-		
+
 		fix_flag = "--fix" if fix else ""
 		implicated_files = self._determine_implicated_files()
 		command = " ".join(
@@ -1494,7 +1494,7 @@ class Scenario:
 		outcome = self.shell(command, cwd=self.source_directory, check_returncode=False)
 		assert os.path.exists(self.linter_report_path)
 		return outcome.returncode == 0
-	
+
 	def _generate_use_crash_locations(self, related_function_list, Component1, Component2):
 		"""基于定位结果和相关函数列表生成候选补丁"""
 		# extract a list of implicated source files

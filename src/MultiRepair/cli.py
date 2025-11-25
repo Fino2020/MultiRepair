@@ -7,7 +7,7 @@ import traceback
 
 from scenario import Scenario
 
-DESCRIPTION = "crashrepair: automated repair of C/C++ security bugs"
+DESCRIPTION = "MultiRepair: automated repair of C/C++ security bugs"
 
 
 def do_repair(args: argparse.Namespace) -> None:
@@ -60,7 +60,7 @@ def do_lint(args: argparse.Namespace) -> None:
 def parse_args() -> argparse.Namespace:
 	parser = argparse.ArgumentParser(DESCRIPTION)
 	subparsers = parser.add_subparsers()
-	
+
 	parser_rebuild = subparsers.add_parser(
 		"rebuild",
 		help="rebuilds the project from source",
@@ -76,7 +76,7 @@ def parse_args() -> argparse.Namespace:
 		action="store_true",
 	)
 	parser_rebuild.set_defaults(func=do_rebuild)
-	
+
 	parser_test = subparsers.add_parser(
 		"test",
 		help="runs the crashing test on the program",
@@ -86,7 +86,7 @@ def parse_args() -> argparse.Namespace:
 		help="the path to the bug.json file for the bug scenario",
 	)
 	parser_test.set_defaults(func=do_test)
-	
+
 	parser_repair = subparsers.add_parser(
 		"repair",
 		help="performs end-to-end repair of a given bug scenario",
@@ -95,7 +95,7 @@ def parse_args() -> argparse.Namespace:
 		"filename",
 		help="the path to the bug.json file for the bug scenario",
 	)
-	
+
 	# Ablation Study setup
 	parser_repair.add_argument(
 		"--Component1",
@@ -111,7 +111,7 @@ def parse_args() -> argparse.Namespace:
 		default="Overall",
 		help="Select whether remove Context component",
 	)
-	
+
 	parser_repair.add_argument(
 		"--patch-limit",
 		type=int,
@@ -148,7 +148,7 @@ def parse_args() -> argparse.Namespace:
 		action="store_true",
 	)
 	parser_repair.set_defaults(func=do_repair)
-	
+
 	parser_analyze = subparsers.add_parser(
 		"analyze",
 		help="analyzes a given bug scenario and produces an annotated fix localization",
@@ -164,7 +164,7 @@ def parse_args() -> argparse.Namespace:
 		default=60,
 	)
 	parser_analyze.set_defaults(func=do_analyze)
-	
+
 	parser_fuzz = subparsers.add_parser(
 		"fuzz",
 		help="fuzzes a given bug scenario",
@@ -174,7 +174,7 @@ def parse_args() -> argparse.Namespace:
 		help="the path to the bug.json file for the bug scenario",
 	)
 	parser_fuzz.set_defaults(func=do_fuzz)
-	
+
 	parser_lint = subparsers.add_parser(
 		"lint",
 		help="lints the localization.json for a given bug scenario",
@@ -189,7 +189,7 @@ def parse_args() -> argparse.Namespace:
 		help="the path to the bug.json file for the bug scenario",
 	)
 	parser_lint.set_defaults(func=do_lint)
-	
+
 	return parser.parse_args()
 
 

@@ -1,5 +1,5 @@
 import os.path
-from src.crashrepair.LLMRepair import get_function_from_file, get_response
+from src.MultiRepair.LLMRepair import get_function_from_file, get_response
 
 
 def extract_all_functions(path):
@@ -21,7 +21,7 @@ def extract_all_functions(path):
 						extracted_function = get_function_from_file(file_path, line_number)
 						if extracted_function:
 							functions.add(extracted_function)
-					
+
 					else:
 						print("Line format is incorrect:", line)
 				else:
@@ -43,11 +43,11 @@ def extract_taint_function(analysis_directory):
 	if os.path.exists(os.path.join(analysis_directory, "klee-out-concrete-0", 'taint.log')):
 		path = os.path.join(analysis_directory, "klee-out-concrete-0", 'taint.log')
 		functions = extract_all_functions(path)
-	
+
 	elif os.path.exists(os.path.join(analysis_directory, "klee-out-taint-0", 'taint.log')):
 		path = os.path.join(analysis_directory, "klee-out-taint-0", 'taint.log')
 		functions = extract_all_functions(path)
-	
+
 	else:
 		print("No taint log found")
 	return functions if functions else None
