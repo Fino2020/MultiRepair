@@ -1,11 +1,13 @@
+import json
+
 from openai import OpenAI
 import openai
+from json_repair import repair_json
 
 # 定义常量
-API_KEY = "sk-fQtyzOOH5OIJdyqtp0S89lLsRj4nL7dsL1KKAEeM9iobD6iT"
-# BASE_URL = 'https://chatapi.onechats.top/v1/'
-BASE_URL = 'https://api.onechats.ai/v1/'
-MODEL_NAME = "gemini-2.0-flash"
+API_KEY = "sk-0xnTleuV7z3AmJzYY6l7vE3SmIthQdee831XgjshpvtCCek3"
+BASE_URL = 'https://chatapi.onechats.ai/v1/'
+MODEL_NAME = "gpt-4o-mini"
 SYSTEM_ROLE = "You are now playing the role of a vulnerability repair expert."
 
 openai.api_key = API_KEY
@@ -37,7 +39,11 @@ def Structured_Result_API(question):
 				{ "role": "system", "content": SYSTEM_ROLE },
 				{ "role": "user", "content": question },
 			],
+			# response_format={
+			# 	"type": "json_object",
+			# }
 			# 定义返回结果的JSON Schema格式，要求包含function和explanation字段
+			
 			response_format={
 				"type":        "json_schema",
 				"json_schema": {
@@ -45,9 +51,10 @@ def Structured_Result_API(question):
 					"schema": {
 						"type":                 "object",
 						"properties":           {
-							"function": { "type": "string" },
+							"function":    { "type": "string" },
+							"explanation": { "type": "string" }
 						},
-						"required":             ["function"],
+						"required":             ["function", "explanation"],
 						"additionalProperties": False
 					},
 					"strict": True
@@ -100,7 +107,12 @@ if __name__ == '__main__':
 	// Vulnerable Function
 	{function}
 	
-	Please generate the patch function of the provided vulnerable function according to the vulnerable function and information provided. Do not omit any unchanged statements in the output patch; it is essential to maintain the integrity of functions. Please use formatted output and make sure the function you provide is compilable, without the need for header files or other functions and any textual explanations. Please output in JSON format, like {{ \"function\": \"...\" }}. Do not include code blocks or other formats.
+	Please output the patch function in JSON format.
+	EXAMPLE JSON OUTPUT:
+	{{
+	    "function": "XXXXXXXXXXXX",
+	    "explanation": "XXXXXXXXXXXX",
+	}}
 	
 	// Patch Function'''
 	text = '''void bubbleSort(int arr[], int n) {
@@ -118,4 +130,9 @@ if __name__ == '__main__':
 	'''
 	prompt = prompt.format(function=text)
 	result = Structured_Result_API(prompt)
-	print(result)
+	# 输出结果转成dict
+	json_result = json.loads(repair_json(result))
+	print(type(json_result), json_result)
+	
+	text = Normal_API(prompt)
+	print(type(text), text)

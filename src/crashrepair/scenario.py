@@ -19,7 +19,7 @@ from fuzzer import Fuzzer, FuzzerConfig
 from LLMRepair import (
 	generate_use_llms_from_localization_path,
 	generate_use_llms_from_localization_list,
-	get_function_from_file
+	get_function_from_file, generate_use_llms_for_crash_location
 )
 from report import (
 	AnalysisReport,
@@ -494,9 +494,9 @@ class Scenario:
 		
 		# 提取相关函数列表
 		related_function_list = self._extract_related_functions()
-		
+		self._generate_use_crash_locations(related_function_list, self.Component1, self.Component2)
 		# 生成候选补丁
-		self._generate_candidate_patches(related_function_list, self.Component1, self.Component2)
+		# self._generate_candidate_patches(related_function_list, self.Component1, self.Component2)
 		
 		assert os.path.exists(self.patch_candidates_path)
 	
@@ -556,10 +556,11 @@ class Scenario:
 		# extract a list of implicated source files
 		implicated_files = self._determine_implicated_files()
 		logger.info(f"generating candidate repairs in implicated files: {implicated_files}")
-		
+		vulnerability_type = self._extract_vulnerability_type()
 		generate_use_llms_from_localization_path(
 			self.localization_path,
 			self.patch_candidates_path,
+			vulnerability_type,
 			related_function_list,
 			Component1,
 			Component2
@@ -611,7 +612,7 @@ class Scenario:
 	# 		if outcome:
 	# 			logger.info(f"
 	#
-	# 松开使用 腾讯企业邮箱 打开saving successful patch #{candidate.id_}...")
+	# saving successful patch #{candidate.id_}...")
 	# 			num_repairs_found += 1
 	# 			patch_filename = f"{candidate.id_}.diff"
 	# 			patch_filename = os.path.join(self.patches_directory, patch_filename)
@@ -1305,7 +1306,7 @@ class Scenario:
 			iteration: int
 	) -> bool:
 		"""检查是否应该终止迭代修复"""
-		if iteration >= 3:
+		if iteration >= 1:
 			logger.info(f"iteration {iteration} repair failed")
 			timer_iterative.stop()
 			return True
@@ -1493,3 +1494,20 @@ class Scenario:
 		outcome = self.shell(command, cwd=self.source_directory, check_returncode=False)
 		assert os.path.exists(self.linter_report_path)
 		return outcome.returncode == 0
+	
+	def _generate_use_crash_locations(self, related_function_list, Component1, Component2):
+		"""基于定位结果和相关函数列表生成候选补丁"""
+		# extract a list of implicated source files
+		implicated_files = self._determine_implicated_files()
+		logger.info(f"generating candidate repairs in implicated files: {implicated_files}")
+		vulnerability_type = self._extract_vulnerability_type()
+		generate_use_llms_for_crash_location(
+			self.subject,
+			self.name,
+			vulnerability_type,
+			self.localization_path,
+			self.patch_candidates_path,
+			related_function_list,
+			Component1,
+			Component2
+		)

@@ -11,59 +11,62 @@
 function_1 = '''
 def bubble_sort(arr):
     """
-    冒泡排序算法实现
-    
-    Args:
-        arr (list): 待排序的列表
-    
-    Returns:
-        list: 排序后的列表
-    """
-    n = len(arr)
-    # 外层循环控制排序轮数
-    for i in range(n):
-        # 设置标志位，优化算法性能
-        swapped = False
-        # 内层循环进行相邻元素比较和交换
-        for j in range(0, n - i - 1):
-            # 如果前一个元素大于后一个元素，则交换位置
-            if arr[j] > arr[j + 1]:
-                arr[j], arr[j + 1] = arr[j + 1], arr[j]
-                swapped = True
-        # 如果这一轮没有发生交换，说明数组已经有序，可以提前结束
-        if not swapped:
-            break
-    return arr
+if (isTiled(tif)) {
+		if ((td->td_tilelength % (sp->v_sampling * DCTSIZE)) != 0) {
+			TIFFErrorExt(tif->tif_clientdata, module,
+				  "JPEG tile height must be multiple of %d",
+				  sp->v_sampling * DCTSIZE);
+			return (0);
+		}
+		if ((td->td_tilewidth % (sp->h_sampling * DCTSIZE)) != 0) {
+			TIFFErrorExt(tif->tif_clientdata, module,
+				  "JPEG tile width must be multiple of %d",
+				  sp->h_sampling * DCTSIZE);
+			return (0);
+		}
+	} else {
+		if (td->td_rowsperstrip < td->td_imagelength &&
+		    (td->td_rowsperstrip % (sp->v_sampling * DCTSIZE)) != 0) {
+			TIFFErrorExt(tif->tif_clientdata, module,
+				  "RowsPerStrip must be multiple of %d for JPEG",
+				  sp->v_sampling * DCTSIZE);
+			return (0);
+		}
+	}
 '''
 
 function_2 = '''
 def bubble_sort(arr):
     """
-    冒泡排序算法实现
-
-    Args:
-        arr (list): 待排序的列表
-
-    Returns:
-        list: 排序后的列表
-    """
-    n = len(arr)
-    # 外层循环控制排序轮数
-    for i in range(n):
-        # 设置标志位，优化算法性能
-        swapped = True
-        if swapped:
-            print('aaaaa')
-        # 内层循环进行相邻元素比较和交换
-        for j in range(0, n - i - 1):
-            # 如果前一个元素大于后一个元素，则交换位置
-            if arr[j] > arr[j + 1]:
-                arr[j], arr[j + 1] = arr[j + 1], arr[j]
-                swapped = True
-        # 如果这一轮没有发生交换，说明数组已经有序，可以提前结束
-        if not swapped:
-            break
-    return arr
+if (isTiled(tif)) {
+		if ((td->td_tilelength % (sp->v_sampling * DCTSIZE)) != 0) {
+			TIFFErrorExt(tif->tif_clientdata, module,
+				  "JPEG tile height must be multiple of %d",
+				  sp->v_sampling * DCTSIZE);
+			return (0);
+		}
+		if ((td->td_tilewidth % (sp->h_sampling * DCTSIZE)) != 0) {
+			TIFFErrorExt(tif->tif_clientdata, module,
+				  "JPEG tile width must be multiple of %d",
+				  sp->h_sampling * DCTSIZE);
+			return (0);
+		}
+	} else {
+		/* 修复：检查图像高度是否满足JPEG要求 */
+		if ((td->td_imagelength % (sp->v_sampling * DCTSIZE)) != 0) {
+			TIFFErrorExt(tif->tif_clientdata, module,
+				  "Image length must be multiple of %d for JPEG",
+				  sp->v_sampling * DCTSIZE);
+			return (0);
+		}
+		if (td->td_rowsperstrip < td->td_imagelength &&
+		    (td->td_rowsperstrip % (sp->v_sampling * DCTSIZE)) != 0) {
+			TIFFErrorExt(tif->tif_clientdata, module,
+				  "RowsPerStrip must be multiple of %d for JPEG",
+				  sp->v_sampling * DCTSIZE);
+			return (0);
+		}
+	}
 '''
 import difflib
 

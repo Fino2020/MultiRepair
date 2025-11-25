@@ -27,15 +27,15 @@ class PatchFunction(BaseModel):
 
 
 def OneChat(question):
-	openai.api_key = "sk-oCkkCqAtYNCnRHxnZpM1sPGq8tu1eSDuLC02uAtaNNLBTqSD"
+	openai.api_key = "sk-xSlmMir552iW2ARh8XfjLiPAGcQHk2v0RKjCmjbyI2rh8o7l"
 	openai.base_url = 'https://chatapi.onechats.top/v1/'
 	client = OpenAI(api_key=openai.api_key, base_url=openai.base_url)
-	
+
 	def get_response(question):
 		response = client.chat.completions.create(
 			# model="gpt-4o-2024-05-13",
 			# model="gemini-1.5-flash-002",
-			model="gpt-4o-mini",
+			model="gemini-2.0-flash",
 			messages=[
 				{ "role": "system", "content": "You are now playing the role of a vulnerability repair expert." },
 				{ "role": "user", "content": question },
@@ -43,22 +43,23 @@ def OneChat(question):
 		)
 		text = response.choices[0].message.content
 		return text
-	
+
 	print('normal', get_response(question))
-	
-	def struct_output(question):
-		response = client.beta.chat.completions.parse(
-			model="gpt-4o-mini",
-			messages=[
-				{ "role": "system", "content": "You are now playing the role of a vulnerability repair expert." },
-				{ "role": "user", "content": question },
-			],
-			response_format=PatchFunction
-		)
-		text = response.choices[0].message.parsed
-		return text.function
-	
-	print('structed', struct_output(question))
+
+
+# def struct_output(question):
+# 	response = client.beta.chat.completions.parse(
+# 		model="gpt-4o-mini",
+# 		messages=[
+# 			{ "role": "system", "content": "You are now playing the role of a vulnerability repair expert." },
+# 			{ "role": "user", "content": question },
+# 		],
+# 		response_format=PatchFunction
+# 	)
+# 	text = response.choices[0].message.parsed
+# 	return text.function
+#
+# print('structed', struct_output(question))
 
 
 if __name__ == '__main__':

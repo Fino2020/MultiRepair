@@ -3,9 +3,26 @@
 // Vulnerable Function
 {function}
 
+// Expert Knowledge
+Here presents some knowledge variables.
+JMESSAGE(JERR_BAD_VIRTUAL_ACCESS, "Bogus virtual array access")
+JMESSAGE(JERR_BUFFER_SIZE, "Buffer passed to JPEG library is too small")
+
+#define ERREXIT(cinfo, code) \
+  ((cinfo)->err->msg_code = (code), \
+   (*(cinfo)->err->error_exit) ((j_common_ptr)(cinfo)))
+
+// Chain-of-Thought
 Let's think step by step.
-Step 1: The vulnerable line that triggerred the vulnerability is {line} in line {number}. Note: The root cause of the vulnerability is due to {rootcause}.
+Step 1: The vulnerable line that triggerred the vulnerability is {line} in line {number}. It is a vulnerability in {project} project. Note: The given line number may indicate either the location of the vulnerability or the position that requires fixing; please be sure to distinguish between the two. It is a {vulnerability_type} vulnerability, and the root cause of the vulnerability is due to {rootcause}.  The crash-free-constraint is {crash_free_constrain}.
 Step 2: Here I provide the functions related to the vulnerable function in the following list, please note that the functions here should not be modified but just as the supplementary information: {vulnerability_related_functions}.
-Step 3: Please generate the patch function of the provided vulnerable function according to the vulnerable function and information provided. Do not omit any unchanged statements in the output patch; it is essential to maintain the integrity of functions. Please use formatted output and make sure the function you provide is compilable, without the need for header files or other functions and any textual explanations. Please output in JSON format, like {{ \"function\": \"...\" }}. Do not include code blocks or other formats.
+Step 3: Please generate the patch function of the provided vulnerable function according to the vulnerable function and information provided, you need to consider all the scenarios that need to be checked, even for the developer-defined type of buffer. Do not omit any unchanged statements in the output patch; it is essential to maintain the integrity of functions. Please use formatted output and make sure the function you provide is compilable, without the need for header files or other functions and any textual explanations.
+Please avoid to use the variable that are not existed in the project
+Please output the patch function in JSON format.
+EXAMPLE JSON OUTPUT:
+{{
+    "function": "XXXXXXXXXXXX",
+    "explanation": "XXXXXXXXXXXXX"
+}}
 
 // Patch Function
