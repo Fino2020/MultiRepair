@@ -11,11 +11,11 @@ import typing as t
 import attrs
 from loguru import logger
 
-from exceptions import FuzzerCrashed, FuzzerExhaustedMemory, FuzzerTimeOut
-from test import Test
+from .exceptions import FuzzerCrashed, FuzzerExhaustedMemory, FuzzerTimeOut
+from .test import Test
 
 if t.TYPE_CHECKING:
-	from scenario import Scenario
+	from .scenario import Scenario
 
 FUZZER_PATH = "/opt/fuzzer/code/fuzz"
 

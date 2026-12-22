@@ -21,14 +21,14 @@ import attrs
 
 from loguru import logger
 
-from exceptions import (
+from .exceptions import (
     AnalyzerCrashed,
     AnalyzerOutOfMemory,
     AnalyzerTimedOut,
 )
 
 if t.TYPE_CHECKING:
-    from scenario import Scenario
+    from .scenario import Scenario
 
 PATH_ANALYZER = "crepair"
 

@@ -12,7 +12,7 @@ from .models import CauseCandidate, FunctionInfo, SourceLocation
 
 SYSTEM_PROMPT = "You are now playing the role of a vulnerability repair expert."
 
-_TEMPLATE_PATH = Path(__file__).resolve().parents[1] / "prompt" / "contrastive_cot.txt"
+_TEMPLATE_PATH = Path(__file__).resolve().parents[1] / "templates" / "contrastive_cot.txt"
 
 
 @dataclass

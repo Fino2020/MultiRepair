@@ -10,8 +10,8 @@ import attrs
 
 from loguru import logger
 
-from shell import Shell
-from stopwatch import Stopwatch
+from .shell import Shell
+from .stopwatch import Stopwatch
 
 SANITIZER_ERROR_STRINGS = (
     "AddressSanitizer",

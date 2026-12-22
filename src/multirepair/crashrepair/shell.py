@@ -9,7 +9,7 @@ import attrs
 
 from loguru import logger
 
-from exceptions import ShellTimeOut
+from .exceptions import ShellTimeOut
 
 
 @attrs.define(auto_attribs=True)

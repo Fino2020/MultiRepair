@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Adapter between CrashRepair's :class:`Scenario` and ``multirepair_core``.
+"""Adapter between CrashRepair's :class:`Scenario` and :mod:`multirepair.core`.
 
 CrashRepair provides the scenario runtime (build, VulnLoc analysis, crash and
 fuzzer-generated tests).  This module plugs the paper's repair engine into it:
 
 * :class:`ScenarioBackend` implements the backend hooks used by
-  ``multirepair_core.engine.RepairEngine`` (snapshot, verify, accept, parent
+  ``multirepair.core.engine.RepairEngine`` (snapshot, verify, accept, parent
   stack management and re-analysis with a failing patch);
 * :func:`build_runtime` turns ``.env`` / CLI options / ablation switches into
   LLM and repair configurations;
@@ -16,7 +16,6 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import sys
 import time
 import traceback
 import typing as t
@@ -25,27 +24,27 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from loguru import logger
 
-_SRC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if _SRC_DIR not in sys.path:
-    sys.path.insert(0, _SRC_DIR)
-
-from multirepair_core.config import LLMConfig, RepairConfig, load_dotenv  # noqa: E402
-from multirepair_core.engine import EngineResult, RepairEngine  # noqa: E402
-from multirepair_core.functions import FunctionIndex  # noqa: E402
-from multirepair_core.llm import LLMClient  # noqa: E402
-from multirepair_core.models import (  # noqa: E402
+from ..core.config import LLMConfig, RepairConfig, load_dotenv
+from ..core.engine import EngineResult, RepairEngine
+from ..core.functions import FunctionIndex
+from ..core.llm import LLMClient
+from ..core.models import (
     AnalysisSnapshot,
     GeneratedPatch,
     LocalizationEntry,
     SourceLocation,
     VerificationResult,
 )
-from multirepair_core.patch import PatchMaterializationError, apply_patch_body  # noqa: E402
-from multirepair_core.static import build_backend  # noqa: E402
-from multirepair_core.trace import load_trace  # noqa: E402
+from ..core.patch import PatchMaterializationError, apply_patch_body
+from ..core.static import build_backend
+from ..core.trace import load_trace
+
+# src/multirepair/crashrepair/core_adapter.py -> repository root
+_PACKAGE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(_PACKAGE_DIR))
 
 if t.TYPE_CHECKING:  # pragma: no cover
-    from scenario import Scenario
+    from .scenario import Scenario
 
 
 # --------------------------------------------------------------------------- options
@@ -104,7 +103,7 @@ def build_runtime(
     """Resolve ``.env`` + CLI overrides into ready-to-use configurations."""
     # Load the nearest .env first; if it is partial, fall back to the repo .env.
     load_dotenv(start_dir)
-    load_dotenv(os.path.join(_REPO_ROOT, "src", "multirepair_core"))
+    load_dotenv(_REPO_ROOT)
     repair_config = RepairConfig.from_env(dotenv=False)
     _apply_overrides(
         repair_config, options,
@@ -127,7 +126,6 @@ def build_runtime(
     return Runtime(repair_config=repair_config, llm_config=llm_config, llm=llm)
 
 
-_REPO_ROOT = os.path.dirname(_SRC_DIR)
 _C_SUFFIXES = (".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx")
 
 
@@ -161,7 +159,7 @@ class _CandidateView:
     """
 
     def __init__(self, patch: GeneratedPatch):
-        from location import Location
+        from .location import Location
 
         self.patch = patch
         self.id_ = 0

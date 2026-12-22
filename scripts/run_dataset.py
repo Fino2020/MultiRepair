@@ -214,7 +214,7 @@ def run_one(index: int, project: str, vuln: str, args, manifest: Dict[str, Any],
         bug_json = f"/data/vulnloc/{project}/{vuln}/bug.json"
         cli_parts = [
             "env", "-u", "PYTHONPATH",
-            "/opt/miniconda3/bin/python", "cli.py", "repair",
+            "/opt/miniconda3/bin/python", "-m", "multirepair", "repair",
             "--Component1", args.component1, "--Component2", args.component2,
             "--time-limit-minutes-validation", str(args.validation_minutes),
             "--time-limit-seconds-test", str(args.test_seconds),
@@ -229,7 +229,7 @@ def run_one(index: int, project: str, vuln: str, args, manifest: Dict[str, Any],
             cli_parts += shlex.split(args.extra_args)
         command = " ".join(shlex.quote(x) for x in cli_parts)
         inner = (
-            f"cd /repo/src/MultiRepair && {command} > /logs/{project}/{vuln}/orchestrator.log 2>&1; "
+            f"cd /repo/src && {command} > /logs/{project}/{vuln}/orchestrator.log 2>&1; "
             "echo EXIT_CODE=$? >> /logs/" + project + "/" + vuln + "/orchestrator.log"
         )
         proc_cmd = ["docker", "exec", cname, "bash", "-lc", inner]
@@ -318,7 +318,7 @@ def main() -> int:
     parser.add_argument("--component2", default="Overall")
     parser.add_argument("--no-stop-early", action="store_true")
     parser.add_argument("--job-timeout", type=int, default=7200, help="wall clock seconds per vulnerability")
-    parser.add_argument("--extra-args", default="", help="extra CLI flags forwarded to cli.py repair")
+    parser.add_argument("--extra-args", default="", help="extra CLI flags forwarded to 'python -m multirepair repair'")
     args = parser.parse_args()
     args.repo = Path(args.repo).resolve()
     args.results = Path(args.results).resolve()

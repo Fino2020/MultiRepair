@@ -12,10 +12,10 @@ from subprocess import DEVNULL
 import attrs
 from loguru import logger
 
-from location import Location
+from .location import Location
 
 if t.TYPE_CHECKING:
-	from test import Test, TestOutcome
+	from .test import Test, TestOutcome
 
 
 @attrs.define(auto_attribs=True, slots=True)

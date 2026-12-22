@@ -5,13 +5,13 @@ import argparse
 import sys
 import traceback
 
-from scenario import Scenario
+from .scenario import Scenario
 
 DESCRIPTION = "MultiRepair: automated repair of C/C++ security bugs"
 
 
 def do_repair(args: argparse.Namespace) -> None:
-	from core_adapter import RepairOptions
+	from .core_adapter import RepairOptions
 
 	scenario = Scenario.for_file(args.filename, skip_fuzzing=args.no_fuzzing)
 	scenario.should_terminate_early = args.should_terminate_early

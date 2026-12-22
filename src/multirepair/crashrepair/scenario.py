@@ -12,16 +12,16 @@ import attrs
 
 from loguru import logger
 
-from analyzer import Analyzer
-from candidate import PatchCandidate, PatchEvaluation, AnalyzeCandidate
-from exceptions import CrashRepairException, AnalyzerTimedOut, AnalyzerCrashed
-from fuzzer import Fuzzer, FuzzerConfig
-from LLMRepair import (
+from .analyzer import Analyzer
+from .candidate import PatchCandidate, PatchEvaluation, AnalyzeCandidate
+from .exceptions import CrashRepairException, AnalyzerTimedOut, AnalyzerCrashed
+from .fuzzer import Fuzzer, FuzzerConfig
+from .llm_repair import (
 	generate_use_llms_from_localization_path,
 	generate_use_llms_from_localization_list,
 	get_function_from_file, generate_use_llms_for_crash_location
 )
-from report import (
+from .report import (
 	AnalysisReport,
 	FuzzerReport,
 	GenerationReport,
@@ -30,9 +30,9 @@ from report import (
 	IterativeReport,
 	AnalyzeForGuideReport
 )
-from shell import Shell
-from stopwatch import Stopwatch
-from test import Test, TestOutcome
+from .shell import Shell
+from .stopwatch import Stopwatch
+from .test import Test, TestOutcome
 
 # TODO allow these to be customized via environment variables
 CRASHREPAIRFIX_PATH = "/opt/MultiRepair/bin/crashrepairfix"
@@ -1079,7 +1079,7 @@ class Scenario:
 
 		Fuzzing and VulnLoc analysis are delegated to the original CrashRepair
 		plumbing; candidate generation and iterative refinement are performed by
-		``multirepair_core`` (trace-level context + multi-granularity root-cause
+		``multirepair.core`` (trace-level context + multi-granularity root-cause
 		guided, contrastive CoT patch generation).
 
 		Parameters
@@ -1087,7 +1087,7 @@ class Scenario:
 		options:
 			Optional :class:`core_adapter.RepairOptions` built from CLI flags.
 		"""
-		from core_adapter import build_runtime, repair_scenario
+		from .core_adapter import build_runtime, repair_scenario
 
 		report = Report()
 		report_filename = os.path.join(self.directory, "report.json")

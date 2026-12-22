@@ -7,11 +7,11 @@ import typing as t
 
 import attrs
 
-from exceptions import CrashRepairException
+from .exceptions import CrashRepairException
 
 if t.TYPE_CHECKING:
-    from candidate import PatchEvaluation, AnalyzeCandidate
-    from test import Test
+    from .candidate import PatchEvaluation, AnalyzeCandidate
+    from .test import Test
 
 
 def compute_disk_usage_in_bytes(directory: str) -> int:

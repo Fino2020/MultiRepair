@@ -24,8 +24,8 @@ def find_dotenv(start: Optional[str] = None) -> Optional[Path]:
                 seen.append(env_file)
                 if env_file.is_file():
                     return env_file
-    # repo layout: <root>/src/multirepair/config.py
-    env_file = Path(__file__).resolve().parents[2] / ".env"
+    # repo layout: <root>/src/multirepair/core/config.py
+    env_file = Path(__file__).resolve().parents[3] / ".env"
     return env_file if env_file.is_file() else None
 
 
