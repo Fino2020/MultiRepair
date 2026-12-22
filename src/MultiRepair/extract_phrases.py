@@ -1,34 +1,16 @@
-from tree_sitter import Language, Parser
-import difflib
-import json
 import re
 
-# 编译 C 语言语法库
+# Use the grammar shipped by the ``tree_sitter_c`` wheel when available; the
+# legacy ``Language.build_library`` API was removed in tree-sitter 0.22+.
+try:
+	import tree_sitter
+	import tree_sitter_c
+	_LANGUAGE = tree_sitter.Language(tree_sitter_c.language())
+	parser = tree_sitter.Parser(_LANGUAGE)
+except Exception:  # pragma: no cover - keep importable without the grammar
+	_LANGUAGE = None
+	parser = None
 
-Language.build_library(
-	
-	# Store the library in the `build` directory
-	'../tree-sitter/build/my-languages.so',
-	
-	# Include one or more languages
-	[
-		'../tree-sitter/vendor/tree-sitter-c',
-	],
-)
-
-C_LANGUAGE = Language('../tree-sitter/build/my-languages.so', 'c')
-
-parser = Parser()
-parser.set_language(C_LANGUAGE)
-
-
-# code = '''
-# if ((mnt_str != NULL && !memcmp(mnt_str, (*vfsp)->str, mnt_len + 1)) || (*vfsp)->obj == mnt_in) {
-# }
-# '''
-#
-# tree = parser.parse(bytes(code, "utf8"))
-# root = tree.root_node
 
 def remove_c_comments(code):
 	# 去除多行注释和单行注释
@@ -88,26 +70,6 @@ def extract_phrases(code, node):
 	return [code[node.start_byte:node.end_byte].strip()]
 
 
-def print_diff(func, func_before):
-	"""Print the unified diff between two code strings"""
-	diff = difflib.unified_diff(
-		func_before.split('\n'),
-		func.split('\n'),
-	)
-	return list(diff)
-
-
-def get_information_from_example(func_before, func):
-	diff = print_diff(func, func_before)
-	print(diff)
-	
-	for line in diff[4:]:
-		print(line)
-		if line.startswith('-'):
-			return line[1:].strip()  # 返回删除的行内容
-	return None
-
-
 def extract_all_phrases(line):
 	tree = parser.parse(bytes(line, "utf8"))
 	root = tree.root_node
@@ -115,17 +77,3 @@ def extract_all_phrases(line):
 	for n in root.children:
 		results += extract_phrases(line, n)
 	return results
-
-
-if __name__ == '__main__':
-	# 找到 if 语句
-	with open('extend/groundtruth.json', 'r', encoding='utf8') as f:
-		loads = json.loads(f.read())
-		for vul in loads:
-			print('**********************************************')
-			line = get_information_from_example(vul['func_before'], vul['func'])
-			if line is None:
-				continue
-			print("line:{}".format(line))
-			results = extract_all_phrases(line)
-			print(results)

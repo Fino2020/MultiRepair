@@ -103,6 +103,20 @@ class AnalyzerCrashed(CrashRepairException):
 
 
 @_attr.s(frozen=True, auto_exc=True, auto_attribs=True)
+class AnalyzerOutOfMemory(AnalyzerCrashed):
+    """The analysis process was killed while running (normally by the OOM killer)."""
+
+    def __str__(self) -> str:
+        return "analysis process was killed (out of memory): no localization file was produced"
+
+    def to_dict(self) -> t.Dict[str, t.Any]:
+        return {
+            "kind": "oom-killed",
+            "tail": self.tail,
+        }
+
+
+@_attr.s(frozen=True, auto_exc=True, auto_attribs=True)
 class AnalyzerTimedOut(CrashRepairException):
     """Used to indicate that the analysis failed to produce a localization file within a given timeout.
 

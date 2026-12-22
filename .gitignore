@@ -1,0 +1,22 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python / editor caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv*/
+*.egg-info/
+
+# Local validation artifacts and runtime output
+results/
+logs/
+
+# Non-runtime documentation, tests, and legacy vendored grammar
+docs/
+tests/
+*.md
+!README.md
+src/tree-sitter/

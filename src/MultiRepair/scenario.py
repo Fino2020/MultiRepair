@@ -1072,34 +1072,36 @@ class Scenario:
 		)
 
 	def repair(
-			self
+			self,
+			options=None,
 	) -> None:
-		"""Performs end-to-end repair of this bug scenario."""
+		"""Performs end-to-end repair of this bug scenario.
+
+		Fuzzing and VulnLoc analysis are delegated to the original CrashRepair
+		plumbing; candidate generation and iterative refinement are performed by
+		``multirepair_core`` (trace-level context + multi-granularity root-cause
+		guided, contrastive CoT patch generation).
+
+		Parameters
+		----------
+		options:
+			Optional :class:`core_adapter.RepairOptions` built from CLI flags.
+		"""
+		from core_adapter import build_runtime, repair_scenario
+
 		report = Report()
 		report_filename = os.path.join(self.directory, "report.json")
 		timer_overall = Stopwatch()
 		timer_overall.start()
-		# if os.path.exists(f'/results/{self.subject}/{self.name}/report.json'):
-		#     with open(f'/results/{self.subject}/{self.name}/report.json', 'r', encoding='utf-8') as f:
-		#         report = json.loads(f.read())
-		#         analyze_for_guide_report = report['analysis-for-guide']
-		#         timer_iterative = Stopwatch()
-		#         timer_iterative.start()
-		#         self.iterative_repair(
-		#             timer_iterative,
-		#             analyze_for_guide_report,
-		#             0,
-		#             {}
-		#         )
-		#         report.iterative_repair = IterativeReport.build(
-		#             duration_seconds=timer_iterative.duration,
-		#             patch_iterative_path=self.patch_iterative_path
-		#         )
-		#         report['duration-minutes'] = timer_overall.duration / 60
-		#         with open(report_filename, 'w', encoding='utf-8') as f_1:
-		#             f_1.write(json.dumps(report, ensure_ascii=False, indent=4))
-		# else:
 		try:
+			# Validate LLM configuration up-front so that misconfiguration does
+			# not waste fuzzing / analysis time.
+			build_runtime(
+				options,
+				component1=self.Component1 or "Overall",
+				component2=self.Component2 or "Overall",
+				start_dir=self.directory,
+			)
 			with Stopwatch() as timer_fuzz:  # noqa: F841
 				self.fuzz()
 				report.fuzzer = FuzzerReport.build(
@@ -1118,25 +1120,10 @@ class Scenario:
 				)
 
 			with Stopwatch() as timer_generate:
-				self.generate()
+				result = repair_scenario(self, options)
 				report.generation = GenerationReport.build(
 					duration_seconds=timer_generate.duration,
 					candidates_filename=self.patch_candidates_path,
-				)
-
-			report.validation, repair, report.analysis_for_guide = self.validate()
-			if not repair:
-				timer_iterative = Stopwatch()
-				timer_iterative.start()
-				self.iterative_repair(
-					timer_iterative=timer_iterative,
-					analysis_for_guide=report.analysis_for_guide.to_dict(),
-					iteration=0,
-					iterative_json={ }
-				)
-				report.iterative_repair = IterativeReport.build(
-					duration_seconds=timer_iterative.duration,
-					patch_iterative_path=self.patch_iterative_path
 				)
 
 		except CrashRepairException as error:

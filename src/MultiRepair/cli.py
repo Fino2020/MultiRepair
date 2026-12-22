@@ -11,6 +11,8 @@ DESCRIPTION = "MultiRepair: automated repair of C/C++ security bugs"
 
 
 def do_repair(args: argparse.Namespace) -> None:
+	from core_adapter import RepairOptions
+
 	scenario = Scenario.for_file(args.filename, skip_fuzzing=args.no_fuzzing)
 	scenario.should_terminate_early = args.should_terminate_early
 	scenario.time_limit_minutes_validation = args.time_limit_minutes_validation
@@ -21,7 +23,7 @@ def do_repair(args: argparse.Namespace) -> None:
 		scenario.time_limit_seconds_single_test = args.time_limit_seconds_test
 	if args.patch_limit:
 		scenario.acceptable_patch_limit = args.patch_limit
-	scenario.repair()
+	scenario.repair(options=RepairOptions.from_args(args))
 
 
 def do_rebuild(args: argparse.Namespace) -> None:
@@ -146,6 +148,81 @@ def parse_args() -> argparse.Namespace:
 		help="disables the use of fuzzing",
 		dest="no_fuzzing",
 		action="store_true",
+	)
+
+	# ---- MultiRepair core engine options (defaults come from .env) -------------
+	parser_repair.add_argument(
+		"--max-iterations",
+		type=int,
+		default=None,
+		help="maximum number of root-cause refinement rounds (paper Max_i, default 3)",
+	)
+	parser_repair.add_argument(
+		"--max-llm-calls",
+		type=int,
+		default=None,
+		help="hard budget on LLM calls, including parse retries (0 = unlimited)",
+	)
+	parser_repair.add_argument(
+		"--max-candidates-per-round",
+		type=int,
+		default=None,
+		help="maximum candidate causes tried in a node (0 = unlimited)",
+	)
+	parser_repair.add_argument(
+		"--max-negative-examples",
+		type=int,
+		default=None,
+		help="maximum number of failed patches kept as negative examples",
+	)
+	parser_repair.add_argument(
+		"--max-iteration-seeds",
+		type=int,
+		default=None,
+		help="maximum test-failing patches used as refinement seeds (0 = all)",
+	)
+	parser_repair.add_argument(
+		"--max-context-functions",
+		type=int,
+		default=None,
+		help="maximum functions kept in the trace-level context",
+	)
+	parser_repair.add_argument(
+		"--max-context-chars",
+		type=int,
+		default=None,
+		help="character budget of the trace-level context",
+	)
+	parser_repair.add_argument(
+		"--max-function-lines",
+		type=int,
+		default=None,
+		help="lines of a function shown in the prompt before truncation",
+	)
+	parser_repair.add_argument(
+		"--model",
+		type=str,
+		default=None,
+		help="override MULTIREPAIR_MODEL / OPENCODE_MODEL from .env",
+	)
+	parser_repair.add_argument(
+		"--temperature",
+		type=float,
+		default=None,
+		help="sampling temperature (paper default 0.0)",
+	)
+	parser_repair.add_argument(
+		"--llm-timeout",
+		type=float,
+		default=None,
+		help="per-request LLM timeout in seconds",
+	)
+	parser_repair.add_argument(
+		"--no-context",
+		dest="use_context",
+		action="store_false",
+		default=None,
+		help="ablation: disable the trace-level context",
 	)
 	parser_repair.set_defaults(func=do_repair)
 

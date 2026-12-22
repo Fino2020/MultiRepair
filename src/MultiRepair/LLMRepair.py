@@ -5,19 +5,27 @@ import re
 from json_repair import repair_json
 import json
 import os
+import sys
 # from pydantic import BaseModel
 from loguru import logger
 import openai
 from openai import OpenAI
-from tree_sitter import Language, Parser
 import tempfile
 import subprocess
 from extract_tokens import extract_tokens
 from extract_phrases import extract_all_phrases
 
-openai.api_key = "sk-0xnTleuV7z3AmJzYY6l7vE3SmIthQdee831XgjshpvtCCek3"
-openai.base_url = 'https://api.onechats.ai/v1/'
-client = OpenAI(api_key=openai.api_key, base_url=openai.base_url)
+# Legacy single-shot generator: credentials and endpoint come from ``.env``
+# (OPENCODE_URL / OPENCODE_GO_API_KEY, optional MULTIREPAIR_MODEL).
+_SRC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+from multirepair_core.config import LLMConfig
+from multirepair_core.functions import get_parser
+
+_llm_config = LLMConfig.from_env()
+openai.api_key = _llm_config.api_key
+client = OpenAI(api_key=_llm_config.api_key, base_url=_llm_config.base_url)
 
 
 # class PatchFunction(BaseModel):
@@ -40,7 +48,7 @@ def get_response(question):
 		# model="gpt-4o-2024-05-13",
 		# model="gemini-1.5-flash-002",
 		# model="anthropic/claude-3.5-sonnet",
-		model="gpt-4o-mini",
+		model=_llm_config.model,
 		messages=[
 			{ "role": "system", "content": "You are now playing the role of a vulnerability repair expert." },
 			{ "role": "user", "content": question },
@@ -80,19 +88,6 @@ def get_response(question):
 			patch = patch.replace('\\ No newline at end of file', '')
 		return patch
 
-
-Language.build_library(
-	
-	# Store the library in the `build` directory
-	'../tree-sitter/build/my-languages.so',
-	
-	# Include one or more languages
-	[
-		'../tree-sitter/vendor/tree-sitter-c',
-	],
-)
-
-C_LANGUAGE = Language('../tree-sitter/build/my-languages.so', 'c')
 
 with open('../prompt/repair_function.txt', 'r', encoding='utf-8') as f:
 	repair_function = f.read()
@@ -135,8 +130,7 @@ def get_information_from_example(func_before, func):
 
 
 def get_function_from_file(file_path, line_number):
-	parser = Parser()
-	parser.set_language(C_LANGUAGE)
+	parser = get_parser()
 	
 	with open(file_path, 'r', encoding='utf-8') as f_get_file:
 		code = f_get_file.read()

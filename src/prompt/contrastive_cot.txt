@@ -1,0 +1,29 @@
+You are now playing the role of a vulnerability repair expert.
+
+[Project]
+$project
+
+[Vulnerability Type]
+$vulnerability_type
+
+[Vulnerable Function]
+$function_block
+
+[Suspicious Line]
+$line_block
+
+[Inter-Procedural Vulnerability Context]
+$context_block
+
+[Contrastive Example]
+Question: Given the vulnerable function V (`$function_name`) and the suspicious line L (`$suspicious_line`), which part of L is the most likely root cause of the vulnerability?
+Positive Candidate Cause ($positive_granularity): `$positive_candidate`
+Negative Candidate Causes:
+$negative_block
+
+[Task]
+Repair the vulnerability by changing the code corresponding to the Positive Candidate Cause. Use the Positive Candidate Cause and contrast it with the Negative Candidate Causes and their failing patches above.
+Requirements:
+- Return the complete patched C function `$function_name`, keeping its signature and all unrelated code unchanged.
+- Make the patch minimal and keep the original functionality intact.
+- Respond with ONLY a single JSON object without markdown fences: {"explanation": "<brief reason>", "function": "<complete patched function source>"}
