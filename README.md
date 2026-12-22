@@ -1,28 +1,9 @@
 ## MultiRepair
 
-This repository shows the source code of the paper `Seeing the Forest and the Trees: Multi-Granularity Vulnerability Cause-Guided Vulnerability Repair with Trace-level Context` (TSE minor revision).
+This repository shows the source code of the paper `Seeing the Forest and the Trees: Multi-Granularity Vulnerability Cause-Guided Vulnerability Repair with Trace-level Context`.
 MultiRepair is an LLM-based automated vulnerability repair system built on the [CrashRepair](https://github.com/nus-apr/CrashRepair) / [VulnLoc](https://github.com/VulnLoc/VulnLoc) benchmark. It improves iterative repair with trace-level context and multi-granularity root-cause-guided patch generation.
 
-The implementation covers two core techniques end to end:
-
-1. **Trace-level context construction.** Dynamic analysis reports suspicious locations and a taint execution trace. MultiRepair maps trace lines to functions, resolves cross-function transitions to static call sites, binds actual arguments to formal parameters, and slices data dependences. Clang AST JSON is the primary static backend; tree-sitter is the fallback.
-2. **Multi-granularity root-cause-guided repair.** Each suspicious line is decomposed into statement-, expression-, and token-level candidate causes. Failed candidates and their failed patches are accumulated as negative examples in a Contrastive Chain-of-Thought prompt. Generated patches are compiled and verified on the proof-of-vulnerability test; test-failing patches seed further analysis rounds (up to `Max_i = 3` by default).
-
-## Workflow
-
-```text
-bug.json
-  └─ CrashRepair: build → fuzz → dynamic analysis
-       └─ localization.json + taint trace
-            └─ trace-level context
-                 function index → actual/formal mapping → data-dependence slices
-                 → statement / expression / token root causes
-                 → Contrastive CoT prompt + LLM → complete function → unified diff
-                 → apply → compile → PoV test → revert
-                      ├─ pass  → validated patch
-                      └─ fail  → negative example → next round (Max_i = 3)
-```
-
+ 
 ## Install VulnLoc+ Benchmark
 ___Method 1___: Download docker image (Recommended)
 ```
@@ -130,7 +111,7 @@ Edit `.env` and fill in `OPENCODE_URL`, `OPENCODE_GO_API_KEY`, and the model nam
 ```
 OPENCODE_URL=https://opencode.ai/inference/go/openai/v1
 OPENCODE_GO_API_KEY=""
-MULTIREPAIR_MODEL=deepseek-v4.1-flash
+MULTIREPAIR_MODEL=
 ```
 
 Any OpenAI-compatible endpoint can be used. The remaining options in `.env.example` control the temperature, iteration depth (`MULTIREPAIR_MAX_ITERATIONS`, default `3`), negative-example memory, context budget, and timeouts. `.env` is ignored by git and is never uploaded.
@@ -159,10 +140,3 @@ ___Step 8___: Run repair.
     Add `--only <project>/<vuln>` to select a case, `--fresh` to rerun it, and `--conda <path>` to use a specific Python environment inside the container. Dynamic analysis is memory-heavy, so keep `--analysis-concurrency 1` unless the host has enough memory.
 
 Per-case artifacts are written to `results/<project>/<vuln>/` (`patches/*.diff`, `patches/*.json`, `core_report.json`, `candidates.json`, `report.json`, and the `analysis/` directory). Logs are written to `logs/<project>/<vuln>/`. Both directories are ignored by git.
-
-## Write at Last
-If you have any questions, feel free to raise an issue and contact me.
-
-Lastly, our project is an improvement based on the [CrashRepair](https://github.com/nus-apr/CrashRepair) project,
-and we would like to thank Ridwan Shariffdeen and other contributors for their contributions to the original project.
-We also thank the authors of [LoopRepair](https://github.com/Fino2020/LoopRepair) for the codebase organization reference and for sharing the VulnLoc+ environment.
