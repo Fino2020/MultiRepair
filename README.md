@@ -3,41 +3,6 @@
 This repository shows the source code of the paper `Seeing the Forest and the Trees: Multi-Granularity Vulnerability Cause-Guided Vulnerability Repair with Trace-level Context`.
 MultiRepair is an LLM-based automated vulnerability repair system built on the [CrashRepair](https://github.com/nus-apr/CrashRepair) / [VulnLoc](https://github.com/VulnLoc/VulnLoc) benchmark. It improves iterative repair with trace-level context and multi-granularity root-cause-guided patch generation.
 
-## Workflow
-
-MultiRepair follows the four-step workflow of the paper:
-
-1. **Dynamic localization.** VulnLoc (KLEE taint analysis) produces the suspicious line, taint facts and the crash call chain.
-2. **Trace-level context.** MultiRepair combines the dynamic trace with a static actual-to-formal parameter mapping (Clang AST, with a tree-sitter fallback) to reconstruct inter-procedural value propagation.
-3. **Multi-granularity root-cause analysis.** The suspicious line is split into statement-, expression- and token-level candidate causes and scored with contrastive Chain-of-Thought prompting.
-4. **Root-cause-guided patch generation and iterative refinement.** Each candidate guides patch generation; validation results become negative examples and refinement seeds for the next round (up to `MULTIREPAIR_MAX_ITERATIONS`, default 3).
-
-## Repository layout
-
-```
-MultiRepair/
-├── src/multirepair/
-│   ├── core/                 # paper algorithms, independent of CrashRepair
-│   │   ├── static/           # Clang AST / tree-sitter actual-formal mapping
-│   │   ├── trace.py          # dynamic trace and localization parsing
-│   │   ├── context.py        # trace-level inter-procedural context builder
-│   │   ├── rootcause.py      # statement / expression / token candidate causes
-│   │   ├── prompts.py        # contrastive Chain-of-Thought prompts
-│   │   ├── llm.py            # OpenAI-compatible client and response parsing
-│   │   ├── patch.py          # patch materialization and application
-│   │   └── engine.py         # iterative generate / verify / refine loop
-│   ├── crashrepair/          # build, analysis and validation runtime (from CrashRepair)
-│   │   ├── core_adapter.py   # connects Scenario to multirepair.core
-│   │   ├── scenario.py       # scenario lifecycle and repair orchestration
-│   │   ├── analyzer.py       # VulnLoc / KLEE invocation
-│   │   ├── candidate.py      # test runner and candidate bookkeeping
-│   │   ├── llm_repair.py     # legacy single-shot generator
-│   │   └── cli.py            # command-line interface
-│   └── templates/            # prompt templates
-└── scripts/
-    ├── run_dataset.py        # batch runner with Docker isolation and resume
-    └── summarize_results.py  # read-only result aggregation
-```
 
 ## Install VulnLoc+ Benchmark
 ___Method 1___: Download docker image (Recommended)
